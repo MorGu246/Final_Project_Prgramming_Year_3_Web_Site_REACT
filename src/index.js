@@ -12,6 +12,7 @@ import EnterToChatting from './my_Pages/enter_to_chatting';
 import ChatPage from './my_Pages/chat';
 import ProfilePage from './my_Pages/profile';
 import PokemonInfo from './my_Pages/pokemonInfo';
+import PokemonDetails from './my_Pages/pokemonDetails';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
@@ -34,6 +35,8 @@ root.render(
         <Route path="/first-page" element={<WelcomePage />}/>
 
         <Route path="/pokemon-info" element={<PokemonInfo />}/>
+
+        <Route path="/pokemon-details" element={<PokemonDetails />} />
       </Routes>
     </Router>
   </React.StrictMode>
