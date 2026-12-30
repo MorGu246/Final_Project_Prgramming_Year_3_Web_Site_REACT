@@ -21,6 +21,7 @@ const SignUpPage = () => {
             const response = await fetch('http://localhost:5698/auth/signup', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
+                credentials: 'include', // שליחת עוגיות/סשן עם בקשת ההרשמה
                 body: JSON.stringify({ 
                     user_name: userName, 
                     password: password 

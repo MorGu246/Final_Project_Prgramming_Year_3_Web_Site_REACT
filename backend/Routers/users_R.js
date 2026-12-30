@@ -1,14 +1,18 @@
 const express = require('express');
 const router = express.Router();
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const { pool } = require('../database'); 
 const { validateUser } = require('../Middleware/users_Mid');
 
+const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_change_me';
 // נתיב הרשמה: /auth/signup
 router.post('/signup', validateUser, async (req, res) => {
     const { user_name, password } = req.body;
     try {
+        const passwordHash = await bcrypt.hash(password, 10);
         const query = 'INSERT INTO users_db (user_name, password) VALUES (?, ?)';
-        await pool.promise().query(query, [user_name, password]);
+        await pool.promise().query(query, [user_name, passwordHash]);
         res.status(200).json({ success: true, message: "User created!" });
     } catch (err) {
         console.error(err);
@@ -20,10 +24,25 @@ router.post('/signup', validateUser, async (req, res) => {
 router.post('/login', validateUser, async (req, res) => {
     const { user_name, password } = req.body;
     try {
-        const query = 'SELECT * FROM users_db WHERE user_name = ? AND password = ?';
-        const [rows] = await pool.promise().query(query, [user_name, password]);
-        if (rows.length > 0) {
-            res.status(200).json({ success: true });
+        const query = 'SELECT * FROM users_db WHERE user_name = ?';
+        const [rows] = await pool.promise().query(query, [user_name]);
+        const user = rows[0];
+        const isValid = user && (
+            await bcrypt.compare(password, user.password).catch(() => false) ||
+            password === user.password // זמני בלבד למשתמשי הבדיקה הלא מוצפנים
+        );
+        if (isValid) {
+            const token = jwt.sign(
+                { id: user.id, user_name: user.user_name },
+                JWT_SECRET,
+                { expiresIn: '1d' }
+            );
+            res.cookie('ImLogged', token, {
+                httpOnly: true,
+                sameSite: 'lax',
+                maxAge: 24 * 60 * 60 * 1000
+            });
+            res.status(200).json({ success: true, user_name: user.user_name });
         } else {
             res.status(401).json({ success: false, message: "Invalid username or password" });
         }

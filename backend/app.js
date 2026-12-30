@@ -26,14 +26,20 @@ console.log("➡️ 7. ראוטר צ'אט נטען בהצלחה");
 const app = express();
 const PORT = params.PORT || 5698;
 
+const cookieParser = require('cookie-parser');
+
 // 2. הגדרת CORS - חובה כדי ששרת ה-React יוכל לדבר עם השרת הזה
 app.use(cors({
-    origin: '*', // מאפשר לכל פורט (כולל ה-React שלך) לפנות לשרת
+    origin: 'http://localhost:3000', // כתובת ה-React (במקום '*' כדי לאפשר credentials)
+    credentials: true,
+    //origin: '*', // מאפשר לכל פורט (כולל ה-React שלך) לפנות לשרת
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 app.use(express.json());
+
+app.use(cookieParser());
 
 // 3. מחיקה/שינוי: אין יותר צורך ב-app.use(express.static) או ב-app.get('/') שמגיש HTML,
 // מכיוון ששרת ה-React הוא זה שמציג ומנהל את הדפים עכשיו.

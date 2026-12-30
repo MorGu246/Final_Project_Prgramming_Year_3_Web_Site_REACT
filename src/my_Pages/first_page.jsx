@@ -18,6 +18,7 @@ const WelcomePage = () => {
             const response = await fetch('http://localhost:5698/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
+                credentials: 'include', //שליחת עוגיית JWT עם הבקשה
                 body: JSON.stringify({
                     user_name: loginUser,
                     password: loginPass
@@ -26,7 +27,7 @@ const WelcomePage = () => {
             const data = await response.json();
             if (response.ok) {
                 // שומרים ב-sessionStorage בדיוק כמו קודם
-                sessionStorage.setItem('currentUser', loginUser);
+                sessionStorage.setItem('currentUser', data.user_name || loginUser); //sessionStorage.setItem('currentUser', loginUser);
                 
                 // 3. שינוי: מעבר דף חלק ל-SecondPage (הנתיב שהגדרנו ב-App.jsx)
                 navigate('/welcome-back'); 
